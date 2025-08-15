@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Task Customization</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .task-card {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        .difficulty-junior { border-left-color: #28a745; }
+        .difficulty-middle { border-left-color: #ffc107; }
+        .difficulty-senior { border-left-color: #dc3545; }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        button.secondary { background-color: #6c757d; }
+        button.secondary:hover { background-color: #545b62; }
+        button.success { background-color: #28a745; }
+        button.success:hover { background-color: #1e7e34; }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .hidden { display: none; }
+        
+        .requirements-list, .deliverables-list {
+            margin: 10px 0;
+        }
+        
+        .requirement-item, .deliverable-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+        
+        .requirement-item input, .deliverable-item input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .remove-btn {
+            background-color: #dc3545;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .add-btn {
+            background-color: #28a745;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .export-section {
+            background-color: #e7f3ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .export-code {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Test Task Customization</h1>
+        <p>Customize your test tasks, categories, and questions for the Telegram bot.</p>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="container">
+        <h2>📂 Task Categories</h2>
+        
+        <div class="section">
+            <h3>Add New Category</h3>
+            <div class="form-group">
+                <label>Category Name:</label>
+                <input type="text" id="categoryName" placeholder="e.g., Mobile Development">
+            </div>
+            <div class="form-group">
+                <label>Description:</label>
+                <textarea id="categoryDescription" placeholder="Brief description of this category"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Difficulty Levels (comma-separated):</label>
+                <input type="text" id="difficultyLevels" placeholder="e.g., Junior, Middle, Senior" value="Junior, Middle, Senior">
+            </div>
+            <button onclick="addCategory()" class="success">➕ Add Category</button>
+        </div>
+
+        <div class="section">
+            <h3>Current Categories</h3>
+            <div id="categoriesList">
+                <!-- Categories will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Tasks Section -->
+    <div class="container">
+        <h2>📝 Test Tasks</h2>
+        
+        <div class="section">
+            <h3>Add New Task</h3>
+            <div class="form-group">
+                <label>Category:</label>
+                <select id="taskCategory">
+                    <option value="">Select a category</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Task Title:</label>
+                <input type="text" id="taskTitle" placeholder="e.g., Build a React Todo App">
+            </div>
+            <div class="form-group">
+                <label>Difficulty:</label>
+                <select id="taskDifficulty">
+                    <option value="Junior">Junior</option>
+                    <option value="Middle">Middle</option>
+                    <option value="Senior">Senior</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description:</label>
+                <textarea id="taskDescription" placeholder="Detailed description of the task"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Requirements:</label>
+                <div id="requirementsList" class="requirements-list">
+                    <div class="requirement-item">
+                        <input type="text" placeholder="Add a requirement">
+                        <button onclick="removeRequirement(this)" class="remove-btn">❌</button>
+                    </div>
+                </div>
+                <button onclick="addRequirement()" class="add-btn">➕ Add Requirement</button>
+            </div>
+            <div class="form-group">
+                <label>Expected Deliverables:</label>
+                <div id="deliverablesList" class="deliverables-list">
+                    <div class="deliverable-item">
+                        <input type="text" placeholder="Add a deliverable">
+                        <button onclick="removeDeliverable(this)" class="remove-btn">❌</button>
+                    </div>
+                </div>
+                <button onclick="addDeliverable()" class="add-btn">➕ Add Deliverable</button>
+            </div>
+            <div class="form-group">
+                <label>Estimated Time (hours):</label>
+                <input type="number" id="taskTime" placeholder="4" min="1" max="40">
+            </div>
+            <div class="form-group">
+                <label>Technologies (comma-separated):</label>
+                <input type="text" id="taskTechnologies" placeholder="e.g., React, JavaScript, CSS">
+            </div>
+            <div class="form-group">
+                <label>Bonus Points (optional):</label>
+                <textarea id="taskBonus" placeholder="Extra features or improvements that would earn bonus points"></textarea>
+            </div>
+            <button onclick="addTask()" class="success">➕ Add Task</button>
+        </div>
+
+        <div class="section">
+            <h3>Current Tasks</h3>
+            <div id="tasksList">
+                <!-- Tasks will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Questions Section -->
+    <div class="container">
+        <h2>❓ Custom Questions</h2>
+        
+        <div class="section">
+            <h3>Personal Information Questions</h3>
+            <div id="personalQuestions">
+                <!-- Questions will be populated here -->
+            </div>
+            <button onclick="addPersonalQuestion()" class="add-btn">➕ Add Question</button>
+        </div>
+
+        <div class="section">
+            <h3>Task Information Questions</h3>
+            <div id="taskQuestions">
+                <!-- Questions will be populated here -->
+            </div>
+            <button onclick="addTaskQuestion()" class="add-btn">➕ Add Question</button>
+        </div>
+    </div>
+
+    <!-- Export Section -->
+    <div class="container">
+        <h2>📤 Export Configuration</h2>
+        
+        <div class="export-section">
+            <h3>Environment Variables</h3>
+            <p>Copy these lines to your .env file to update categories and difficulties:</p>
+            <div id="envExport" class="export-code">
+                # Task Categories (comma-separated)
+                TASK_CATEGORIES=Frontend Development,Backend Development,Full Stack Development
+
+                # Task Difficulty Levels (comma-separated)
+                DIFFICULTY_LEVELS=Junior,Middle,Senior
+            </div>
+            <button onclick="updateEnvExport()" class="secondary">🔄 Update Export</button>
+            <button onclick="copyToClipboard('envExport')" class="success">📋 Copy to Clipboard</button>
+        </div>
+
+        <div class="export-section">
+            <h3>Full Configuration JSON</h3>
+            <p>Complete configuration that can be imported into the bot:</p>
+            <div id="jsonExport" class="export-code">
+                <!-- JSON will be populated here -->
+            </div>
+            <button onclick="updateJsonExport()" class="secondary">🔄 Update Export</button>
+            <button onclick="copyToClipboard('jsonExport')" class="success">📋 Copy to Clipboard</button>
+            <button onclick="downloadJson()" class="success">💾 Download JSON</button>
+        </div>
+    </div>
+
+    <script>
+        // Default configuration
+        let config = {
+            categories: [
+                {
+                    name: "Frontend Development",
+                    description: "Web frontend development tasks",
+                    difficulty_levels: ["Junior", "Middle", "Senior"],
+                    tasks: [
+                        {
+                            title: "React Todo App",
+                            difficulty: "Junior",
+                            description: "Create a simple todo application using React",
+                            requirements: [
+                                "Use React hooks (useState, useEffect)",
+                                "Add, delete, and mark todos as complete",
+                                "Persist data in localStorage",
+                                "Responsive design"
+                            ],
+                            expected_deliverables: [
+                                "Working React application",
+                                "GitHub repository with README",
+                                "Live demo URL"
+                            ],
+                            estimated_time: 4,
+                            technologies: ["React", "JavaScript", "CSS", "HTML"],
+                            bonus_points: "Add filtering (all/active/completed) and dark mode"
+                        }
+                    ]
+                },
+                {
+                    name: "Backend Development",
+                    description: "Server-side development tasks",
+                    difficulty_levels: ["Junior", "Middle", "Senior"],
+                    tasks: []
+                }
+            ],
+            questions: {
+                personal_info: [
+                    "What is your full name?",
+                    "What is your email address?",
+                    "What is your phone number?",
+                    "How many years of experience do you have?",
+                    "What is your current job position?",
+                    "What company do you work for?",
+                    "What is your LinkedIn profile URL?",
+                    "What is your GitHub profile URL?",
+                    "What is your portfolio website URL?"
+                ],
+                task_info: [
+                    "Please describe the task you completed in detail",
+                    "What was your approach to solving this task?",
+                    "What technologies did you use?",
+                    "How much time did you spend on this task?",
+                    "What challenges did you face?",
+                    "What improvements would you suggest?",
+                    "What is your Git repository URL?",
+                    "What is your live demo URL?"
+                ]
+            }
+        };
+
+        // Initialize the interface
+        function init() {
+            updateCategoriesList();
+            updateTasksList();
+            updateQuestions();
+            updateEnvExport();
+            updateJsonExport();
+        }
+
+        // Category functions
+        function addCategory() {
+            const name = document.getElementById('categoryName').value.trim();
+            const description = document.getElementById('categoryDescription').value.trim();
+            const difficulties = document.getElementById('difficultyLevels').value.split(',').map(d => d.trim());
+
+            if (!name) {
+                alert('Please enter a category name');
+                return;
+            }
+
+            config.categories.push({
+                name: name,
+                description: description,
+                difficulty_levels: difficulties,
+                tasks: []
+            });
+
+            // Clear form
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryDescription').value = '';
+            document.getElementById('difficultyLevels').value = 'Junior, Middle, Senior';
+
+            updateCategoriesList();
+            updateTasksList();
+            updateEnvExport();
+            updateJsonExport();
+        }
+
+        function updateCategoriesList() {
+            const container = document.getElementById('categoriesList');
+            const select = document.getElementById('taskCategory');
+            
+            container.innerHTML = '';
+            select.innerHTML = '<option value="">Select a category</option>';
+
+            config.categories.forEach((cat, index) => {
+                // Add to list
+                const div = document.createElement('div');
+                div.className = 'task-card';
+                div.innerHTML = `
+                    <h4>${cat.name}</h4>
+                    <p><strong>Description:</strong> ${cat.description}</p>
+                    <p><strong>Difficulties:</strong> ${cat.difficulty_levels.join(', ')}</p>
+                    <p><strong>Tasks:</strong> ${cat.tasks.length}</p>
+                    <button onclick="deleteCategory(${index})" class="remove-btn">🗑️ Delete</button>
+                `;
+                container.appendChild(div);
+
+                // Add to select
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = cat.name;
+                select.appendChild(option);
+            });
+        }
+
+        function deleteCategory(index) {
+            if (confirm('Are you sure you want to delete this category?')) {
+                config.categories.splice(index, 1);
+                updateCategoriesList();
+                updateTasksList();
+                updateEnvExport();
+                updateJsonExport();
+            }
+        }
+
+        // Task functions
+        function addTask() {
+            const categoryIndex = document.getElementById('taskCategory').value;
+            if (!categoryIndex) {
+                alert('Please select a category');
+                return;
+            }
+
+            const title = document.getElementById('taskTitle').value.trim();
+            const difficulty = document.getElementById('taskDifficulty').value;
+            const description = document.getElementById('taskDescription').value.trim();
+            const time = parseInt(document.getElementById('taskTime').value);
+            const technologies = document.getElementById('taskTechnologies').value.split(',').map(t => t.trim());
+            const bonus = document.getElementById('taskBonus').value.trim();
+
+            // Get requirements
+            const requirements = [];
+            document.querySelectorAll('#requirementsList input').forEach(input => {
+                if (input.value.trim()) {
+                    requirements.push(input.value.trim());
+                }
+            });
+
+            // Get deliverables
+            const deliverables = [];
+            document.querySelectorAll('#deliverablesList input').forEach(input => {
+                if (input.value.trim()) {
+                    deliverables.push(input.value.trim());
+                }
+            });
+
+            if (!title || !description) {
+                alert('Please fill in title and description');
+                return;
+            }
+
+            const task = {
+                title: title,
+                difficulty: difficulty,
+                description: description,
+                requirements: requirements,
+                expected_deliverables: deliverables,
+                estimated_time: time,
+                technologies: technologies,
+                bonus_points: bonus || null
+            };
+
+            config.categories[categoryIndex].tasks.push(task);
+
+            // Clear form
+            clearTaskForm();
+            updateTasksList();
+            updateJsonExport();
+        }
+
+        function clearTaskForm() {
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskTime').value = '';
+            document.getElementById('taskTechnologies').value = '';
+            document.getElementById('taskBonus').value = '';
+            document.getElementById('requirementsList').innerHTML = '<div class="requirement-item"><input type="text" placeholder="Add a requirement"><button onclick="removeRequirement(this)" class="remove-btn">❌</button></div>';
+            document.getElementById('deliverablesList').innerHTML = '<div class="deliverable-item"><input type="text" placeholder="Add a deliverable"><button onclick="removeDeliverable(this)" class="remove-btn">❌</button></div>';
+        }
+
+        function updateTasksList() {
+            const container = document.getElementById('tasksList');
+            container.innerHTML = '';
+
+            config.categories.forEach((cat, catIndex) => {
+                if (cat.tasks.length > 0) {
+                    const catDiv = document.createElement('div');
+                    catDiv.innerHTML = `<h4>${cat.name}</h4>`;
+                    
+                    cat.tasks.forEach((task, taskIndex) => {
+                        const div = document.createElement('div');
+                        div.className = `task-card difficulty-${task.difficulty.toLowerCase()}`;
+                        div.innerHTML = `
+                            <h5>${task.title} (${task.difficulty})</h5>
+                            <p><strong>Description:</strong> ${task.description}</p>
+                            <p><strong>Time:</strong> ${task.estimated_time} hours</p>
+                            <p><strong>Technologies:</strong> ${task.technologies.join(', ')}</p>
+                            <button onclick="deleteTask(${catIndex}, ${taskIndex})" class="remove-btn">🗑️ Delete</button>
+                        `;
+                        catDiv.appendChild(div);
+                    });
+                    
+                    container.appendChild(catDiv);
+                }
+            });
+        }
+
+        function deleteTask(catIndex, taskIndex) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                config.categories[catIndex].tasks.splice(taskIndex, 1);
+                updateTasksList();
+                updateJsonExport();
+            }
+        }
+
+        // Requirement/Deliverable functions
+        function addRequirement() {
+            const container = document.getElementById('requirementsList');
+            const div = document.createElement('div');
+            div.className = 'requirement-item';
+            div.innerHTML = '<input type="text" placeholder="Add a requirement"><button onclick="removeRequirement(this)" class="remove-btn">❌</button>';
+            container.appendChild(div);
+        }
+
+        function removeRequirement(button) {
+            button.parentElement.remove();
+        }
+
+        function addDeliverable() {
+            const container = document.getElementById('deliverablesList');
+            const div = document.createElement('div');
+            div.className = 'deliverable-item';
+            div.innerHTML = '<input type="text" placeholder="Add a deliverable"><button onclick="removeDeliverable(this)" class="remove-btn">❌</button>';
+            container.appendChild(div);
+        }
+
+        function removeDeliverable(button) {
+            button.parentElement.remove();
+        }
+
+        // Question functions
+        function addPersonalQuestion() {
+            const question = prompt('Enter new personal information question:');
+            if (question && question.trim()) {
+                config.questions.personal_info.push(question.trim());
+                updateQuestions();
+                updateJsonExport();
+            }
+        }
+
+        function addTaskQuestion() {
+            const question = prompt('Enter new task information question:');
+            if (question && question.trim()) {
+                config.questions.task_info.push(question.trim());
+                updateQuestions();
+                updateJsonExport();
+            }
+        }
+
+        function updateQuestions() {
+            updateQuestionList('personalQuestions', config.questions.personal_info, 'personal_info');
+            updateQuestionList('taskQuestions', config.questions.task_info, 'task_info');
+        }
+
+        function updateQuestionList(containerId, questions, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            questions.forEach((question, index) => {
+                const div = document.createElement('div');
+                div.className = 'requirement-item';
+                div.innerHTML = `
+                    <input type="text" value="${question}" onchange="updateQuestion('${type}', ${index}, this.value)">
+                    <button onclick="deleteQuestion('${type}', ${index})" class="remove-btn">❌</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateQuestion(type, index, value) {
+            config.questions[type][index] = value;
+            updateJsonExport();
+        }
+
+        function deleteQuestion(type, index) {
+            if (confirm('Are you sure you want to delete this question?')) {
+                config.questions[type].splice(index, 1);
+                updateQuestions();
+                updateJsonExport();
+            }
+        }
+
+        // Export functions
+        function updateEnvExport() {
+            const categories = config.categories.map(cat => cat.name);
+            const difficulties = new Set();
+            config.categories.forEach(cat => {
+                cat.difficulty_levels.forEach(d => difficulties.add(d));
+            });
+
+            const envContent = `# Task Categories (comma-separated)
+TASK_CATEGORIES=${categories.join(',')}
+
+# Task Difficulty Levels (comma-separated)
+DIFFICULTY_LEVELS=${Array.from(difficulties).sort().join(',')}`;
+
+            document.getElementById('envExport').textContent = envContent;
+        }
+
+        function updateJsonExport() {
+            document.getElementById('jsonExport').textContent = JSON.stringify(config, null, 2);
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            }).catch(() => {
+                // Fallback for older browsers
+                element.select();
+                document.execCommand('copy');
+                alert('Copied to clipboard!');
+            });
+        }
+
+        function downloadJson() {
+            const dataStr = JSON.stringify(config, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'bot_config.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>

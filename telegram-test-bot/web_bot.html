@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Bot Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .log {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Telegram Bot Test Interface</h1>
+        
+        <div class="status success">
+            ✅ <strong>Bot Configuration:</strong><br>
+            • Bot Token: 8064600512:AAETw8Oyn1BoQpTMj9JuHV8NGq9S7y1-5gY<br>
+            • Admin User ID: 412419408<br>
+            • Bot Name: Test bot for support<br>
+            • Username: @YangoSupportTest_bot
+        </div>
+
+        <h2>📱 Test Commands</h2>
+        <p>Click the buttons below to test your bot commands:</p>
+        
+        <button onclick="testBot()">🔍 Test Bot Connection</button>
+        <button onclick="sendStart()">🚀 Send /start</button>
+        <button onclick="sendAdmin()">👨‍💼 Send /admin</button>
+        <button onclick="sendHelp()">❓ Send /help</button>
+        <button onclick="sendStatus()">📋 Send /status</button>
+        
+        <h2>💬 Send Custom Message</h2>
+        <input type="text" id="customMessage" placeholder="Enter your message here..." value="Hello bot!">
+        <button onclick="sendCustomMessage()">📤 Send Message</button>
+        
+        <h2>📊 Response Log</h2>
+        <div id="log" class="log"></div>
+        
+        <div class="status info">
+            <strong>Instructions:</strong><br>
+            1. Click "Test Bot Connection" to verify your bot is working<br>
+            2. Click any command button to send it to your bot<br>
+            3. Check your Telegram app for the bot's response<br>
+            4. The log below will show the API responses
+        </div>
+    </div>
+
+    <script>
+        const BOT_TOKEN = '8064600512:AAETw8Oyn1BoQpTMj9JuHV8NGq9S7y1-5gY';
+        const ADMIN_ID = 412419408;
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        async function makeRequest(url, data = null) {
+            try {
+                const options = {
+                    method: data ? 'POST' : 'GET',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    }
+                };
+                
+                if (data) {
+                    options.body = new URLSearchParams(data);
+                }
+                
+                const response = await fetch(url, options);
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                return null;
+            }
+        }
+        
+        async function testBot() {
+            log('🔍 Testing bot connection...');
+            const result = await makeRequest(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
+            if (result && result.ok) {
+                log(`✅ Bot is working! Name: ${result.result.first_name} (@${result.result.username})`);
+            } else {
+                log(`❌ Bot test failed: ${JSON.stringify(result)}`);
+            }
+        }
+        
+        async function sendMessage(text) {
+            log(`📤 Sending message: ${text}`);
+            const result = await makeRequest(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                chat_id: ADMIN_ID,
+                text: text,
+                parse_mode: 'HTML'
+            });
+            
+            if (result && result.ok) {
+                log(`✅ Message sent successfully! Message ID: ${result.result.message_id}`);
+            } else {
+                log(`❌ Failed to send message: ${JSON.stringify(result)}`);
+            }
+        }
+        
+        function sendStart() {
+            sendMessage(`/start`);
+        }
+        
+        function sendAdmin() {
+            sendMessage(`/admin`);
+        }
+        
+        function sendHelp() {
+            sendMessage(`/help`);
+        }
+        
+        function sendStatus() {
+            sendMessage(`/status`);
+        }
+        
+        function sendCustomMessage() {
+            const message = document.getElementById('customMessage').value;
+            if (message.trim()) {
+                sendMessage(message);
+            }
+        }
+        
+        // Auto-test on page load
+        window.onload = function() {
+            log('🚀 Bot test interface loaded');
+            testBot();
+        };
+    </script>
+</body>
+</html>
